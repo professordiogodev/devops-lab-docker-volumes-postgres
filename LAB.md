@@ -60,6 +60,42 @@ Open `backups/recovered.sql`: your three polls are in it.
 
 ## Act 2 - The database, done right
 
+> [!NOTE]
+> **First time with `compose.yaml`?** Docker Compose is tomorrow's lesson; today you only need the idea. A `compose.yaml` describes containers in a file instead of a long `docker run` line. Under `services:` each entry is one container (call yours **`db`**: the backup scripts expect that name); `volumes:` and `secrets:` at the bottom declare the named volume and the secret file; a service uses them by name. `docker compose up -d --wait` starts it, `docker compose down` removes the container (not the volumes), `docker compose config` prints the final result. YAML is strict about **indentation with spaces**, never tabs.
+>
+> Every `docker run` option you know has a Compose twin: `-e` is `environment:`, `-v` is `volumes:`, `--restart` is `restart:`, `--health-cmd` is `healthcheck: test:`.
+
+<details>
+<summary>Show the skeleton of the file (fill in the gaps)</summary>
+
+```yaml
+name: pollie-db
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pollie
+      POSTGRES_DB: pollie
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password   # the file Compose mounts from the secret below
+    secrets:
+      - db_password
+    # GAP 1: mount the named volume pgdata at /var/lib/postgresql/data
+    # GAP 2: a healthcheck: test ["CMD-SHELL", "pg_isready -U pollie -d pollie"], interval 5s, timeout 3s, retries 10
+    # (and no "ports:" at all)
+
+volumes:
+  pgdata:
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt
+```
+
+Run `docker compose config` after every change: it prints the file Compose understood, or tells you the line that is wrong.
+
+</details>
+
 Write `compose.yaml` (the comments list the requirements): project `pollie-db`, a **named volume** `pgdata`, the password from a file through a Compose **secret** and `POSTGRES_PASSWORD_FILE`, no published ports, a healthcheck, a restart policy. Create the secret file with a random password: it lives in `secrets/` and git ignores it.
 
 ```bash
