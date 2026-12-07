@@ -55,6 +55,8 @@ Fork this repository, clone your fork and run:
 ./setup.sh
 ```
 
+Run it **without** `sudo`.
+
 It starts the legacy database from `compose.legacy.yaml`, adds three polls, then does what the weekly deploy does: `docker compose down`, then `up`. It prints how many polls are left. Read `compose.legacy.yaml` while you are at it: count the things that are wrong with it (there are at least four).
 
 <p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
